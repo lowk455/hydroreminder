@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HydroReminder — Pengingat Minum</title>
+<style>
+:root{--blue:#2388e8;--deep:#1266bd;--pale:#eaf5ff;--ink:#18324b;--muted:#6b8195;--line:#dceaf5;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(145deg,#f3f9ff,#e8f4ff);color:var(--ink);min-height:100vh}
+header{max-width:1050px;margin:auto;padding:28px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:21px}.logo{width:42px;height:42px;border-radius:14px;background:var(--blue);display:grid;place-items:center;color:white;font-size:23px;box-shadow:0 7px 18px #2388e844}
+.pill{background:#fff;border:1px solid var(--line);border-radius:99px;padding:9px 13px;color:var(--muted);font-size:12px;font-weight:700}
+main{max-width:1050px;margin:0 auto;padding:18px 22px 40px}.intro{margin:10px 0 22px}.intro h1{font-size:clamp(27px,5vw,40px);margin:0 0 7px;letter-spacing:-1.3px}.intro p{color:var(--muted);margin:0;line-height:1.5}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}.card{background:#fff;border:1px solid #e1edf7;border-radius:22px;padding:22px;box-shadow:0 12px 32px #23547b0b}.card h2{font-size:17px;margin:0 0 16px}.progress-card{background:linear-gradient(140deg,#2388e8,#1266bd);color:#fff;position:relative;overflow:hidden}.progress-card:after{content:"💧";position:absolute;font-size:130px;right:15px;bottom:-28px;opacity:.12}.progress-card h2{color:#eaf5ff}.progress-wrap{display:flex;align-items:center;gap:24px;position:relative;z-index:1}.ring{width:142px;height:142px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff var(--progress,0%),#ffffff38 0);position:relative;flex:none}.ring:before{content:"";position:absolute;inset:10px;border-radius:50%;background:#1975ce}.ring-inner{position:relative;text-align:center}.ring-inner strong{font-size:29px;display:block}.ring-inner span{font-size:11px;color:#e5f3ff}.big-number{font-size:28px;font-weight:850}.small{font-size:13px;color:#e5f3ff;margin-top:4px}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px;position:relative;z-index:1}
+button{border:0;border-radius:12px;padding:12px 15px;font-weight:750;cursor:pointer;font-size:13px;transition:.15s}button:hover{transform:translateY(-1px)}.primary{background:#fff;color:var(--deep)}.secondary{background:var(--pale);color:var(--deep)}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}.danger{background:#fff0f0;color:#bd4545}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{background:#f5faff;border:1px solid var(--line);border-radius:14px;padding:12px}.stat b{font-size:18px;display:block}.stat span{font-size:11px;color:var(--muted)}
+.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:12px;font-weight:750;color:#536d83}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font:inherit;color:var(--ink);background:#fbfdff;outline:none}.field input:focus{border-color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin-top:10px}.history{margin-top:18px}.history-head{display:flex;justify-content:space-between;align-items:center}.history-list{display:grid;gap:8px}.entry{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:12px;background:#f7fbff;font-size:13px}.entry span:last-child{color:var(--muted);font-size:12px}.empty{color:var(--muted);font-size:13px;padding:12px 0}.status{font-size:12px;color:var(--muted);line-height:1.5;background:#f5faff;border-radius:12px;padding:12px;margin-top:12px}
+footer{text-align:center;color:#8295a6;font-size:11px;padding:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.progress-wrap{gap:15px}.ring{width:122px;height:122px}.ring-inner strong{font-size:25px}header{padding-top:18px}.card{padding:18px}}
+@media(max-width:390px){.progress-wrap{align-items:flex-start;flex-direction:column}.statrow{gap:7px}.stat{padding:10px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">💧</div>HydroReminder</div><div class="pill" id="today"></div></header>
+<main>
+<section class="intro"><h1>Jangan lupa minum air!</h1><p>Bangun kebiasaan minum yang teratur, satu gelas setiap waktunya.</p></section>
+<div class="grid">
+<section>
+<div class="card progress-card">
+<h2>Progress hari ini</h2>
+<div class="progress-wrap">
+<div class="ring" id="ring"><div class="ring-inner"><strong id="percent">0%</strong><span>tercapai</span></div></div>
+<div><div class="big-number"><span id="drank">0</span> <span style="font-size:15px;font-weight:600">/ <span id="targetDisplay">8</span> gelas</span></div><div class="small">Target minum harianmu</div><div class="small" id="remaining">Ayo mulai dengan satu gelas!</div></div>
+</div>
+<div class="actions"><button class="primary" id="add">＋ Catat 1 gelas</button><button class="secondary" id="undo">Batalkan terakhir</button></div>
+</div>
+<div class="statrow"><div class="stat"><b id="todayCount">0</b><span>Gelas hari ini</span></div><div class="stat"><b id="leftCount">8</b><span>Sisa target</span></div><div class="stat"><b id="streak">0</b><span>Catatan hari ini</span></div></div>
+<div class="card history"><div class="history-head"><h2>Riwayat minum</h2><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="secondary" id="export" style="padding:8px 10px">Ekspor CSV</button><button class="outline" id="clear" style="padding:8px 10px">Hapus hari ini</button></div></div><div class="history-list" id="history"><div class="empty">Belum ada catatan. Yuk, catat minum pertamamu!</div></div></div>
+</section>
+<aside>
+<div class="card"><h2>⚙️ Atur pengingat</h2>
+<div class="field"><label for="target">Target gelas per hari</label><input id="target" type="number" min="1" max="30" value="8"></div>
+<div class="two"><div class="field"><label for="start">Mulai</label><input id="start" type="time" value="08:00"></div><div class="field"><label for="end">Selesai</label><input id="end" type="time" value="21:00"></div></div>
+<div class="field"><label for="interval">Ingatkan setiap</label><select id="interval"><option value="30">30 menit</option><option value="45">45 menit</option><option value="60" selected>1 jam</option><option value="90">1,5 jam</option><option value="120">2 jam</option></select></div>
+<button class="secondary" id="save" style="width:100%">Simpan pengaturan</button>
+<button class="outline" id="notify" style="width:100%;margin-top:9px">Aktifkan notifikasi</button>
+<div class="status" id="status">Pengingat berjalan selama halaman web ini terbuka. Izinkan notifikasi browser agar pemberitahuan bisa muncul.</div>
+<p class="hint">Catatan: kebutuhan cairan tiap orang berbeda. Sesuaikan target dengan aktivitas dan kondisi tubuhmu; jangan memaksakan minum berlebihan.</p>
+</div>
+</aside>
+</div>
+</main>
+<footer>HydroReminder • Pengingat sederhana untuk kebiasaan sehat</footer>
+<script>
+const $=id=>document.getElementById(id);
+const todayKey=()=>new Date().toLocaleDateString('en-CA');
+let data=JSON.parse(localStorage.getItem('hydro_'+todayKey())||'{"times":[]}');
+let settings=JSON.parse(localStorage.getItem('hydro_settings')||'{"target":8,"start":"08:00","end":"21:00","interval":60}');
+let timer=null,lastReminder=0;
+function saveData(){localStorage.setItem('hydro_'+todayKey(),JSON.stringify(data))}
+function saveSettings(){localStorage.setItem('hydro_settings',JSON.stringify(settings))}
+function render(){
+ const n=data.times.length,t=Number(settings.target)||8,p=Math.min(100,Math.round(n/t*100));
+ $('drank').textContent=n;$('targetDisplay').textContent=t;$('percent').textContent=p+'%';$('ring').style.setProperty('--progress',p+'%');
+ $('remaining').textContent=n>=t?'Target tercapai. Bagus!':`Tinggal ${t-n} gelas lagi menuju target.`;
+ $('todayCount').textContent=n;$('leftCount').textContent=Math.max(0,t-n);$('streak').textContent=n;
+ $('history').innerHTML=data.times.length?data.times.slice().reverse().map((x,i)=>`<div class="entry"><span>💧 Gelas ${data.times.length-i}</span><span>${x}</span></div>`).join(''):'<div class="empty">Belum ada catatan. Yuk, catat minum pertamamu!</div>';
+}
+function loadSettings(){$('target').value=settings.target;$('start').value=settings.start;$('end').value=settings.end;$('interval').value=settings.interval}
+function add(){data.times.push(new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}));saveData();render()}
+$('add').onclick=add;$('undo').onclick=()=>{data.times.pop();saveData();render()};
+$('export').onclick=()=>{
+ const rows=[['Tanggal','Waktu','Gelas ke-','Target harian (gelas)']];
+ const date=todayKey();
+ data.times.forEach((time,i)=>rows.push([date,time,i+1,settings.target]));
+ if(!data.times.length) rows.push([date,'Belum ada catatan',0,settings.target]);
+ const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='riwayat-hydror​​eminder-'+date+'.csv'.replace('​​','');a.click();
+ URL.revokeObjectURL(url);
+};
+
+$('clear').onclick=()=>{if(confirm('Hapus semua catatan minum hari ini?')){data.times=[];saveData();render()}};
+$('save').onclick=()=>{let t=Number($('target').value),s=$('start').value,e=$('end').value;if(!t||t<1||t>30||!s||!e||s>=e){alert('Periksa target dan jam mulai/selesai. Jam selesai harus setelah jam mulai.');return}settings={target:t,start:s,end:e,interval:Number($('interval').value)};saveSettings();loadSettings();render();startReminders();$('status').textContent='Pengaturan tersimpan. Pengingat aktif selama halaman ini terbuka.'};
+$('notify').onclick=async()=>{if(!('Notification'in window)){$('status').textContent='Browser ini tidak mendukung notifikasi.';return}let p=await Notification.requestPermission();$('status').textContent=p==='granted'?'Notifikasi diizinkan. Pengingat akan muncul sesuai jadwal selama halaman terbuka.':'Izin notifikasi belum diberikan. Kamu tetap bisa melihat pengaturan di halaman ini.'};
+function startReminders(){if(timer)clearInterval(timer);lastReminder=Date.now();timer=setInterval(()=>{let now=new Date(),mins=now.getHours()*60+now.getMinutes(),toMin=x=>{let [h,m]=x.split(':').map(Number);return h*60+m},a=toMin(settings.start),b=toMin(settings.end),interval=settings.interval;if(mins>=a&&mins<=b&&Date.now()-lastReminder>=interval*60000){lastReminder=Date.now();if('Notification'in window&&Notification.permission==='granted')new Notification('Waktunya minum air 💧',{body:'Ambil jeda sebentar dan minum sesuai kebutuhanmu.'});else $('status').textContent='💧 Pengingat: waktunya minum air. Aktifkan notifikasi agar pemberitahuan muncul.'}},15000)}
+$('today').textContent=new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+loadSettings();render();startReminders();
+</script>
+</body></html>
